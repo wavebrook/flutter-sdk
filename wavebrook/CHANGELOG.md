@@ -1,3 +1,7 @@
+## 2.2.6
+
+* Updated to SDK 2.1.7 (Android)
+
 ## 2.2.5
 
 * Updated to SDK 2.1.6 (Android) and 2.0.2 (iOS)
