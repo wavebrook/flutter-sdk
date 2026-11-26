@@ -1,3 +1,7 @@
+## 2.2.7
+
+* The iOS Swift Package Manager dependency now requires a release of the SDK instead of following its main branch
+
 ## 2.2.6
 
 * Updated to SDK 2.1.7 (Android)

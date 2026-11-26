@@ -11,7 +11,7 @@ let package = Package(
         .library(name: "wavebrook-netsignal", targets: ["wavebrook_netsignal"])
     ],
     dependencies: [
-        .package(url: "https://github.com/wavebrook/ios-spm.git", branch: "main")
+        .package(url: "https://github.com/wavebrook/ios-spm.git", from: "1.0.0")
     ],
     targets: [
         .target(

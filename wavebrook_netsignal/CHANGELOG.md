@@ -1,3 +1,7 @@
+## 1.2.6
+
+* The iOS Swift Package Manager dependency now requires a release of the SDK instead of following its main branch
+
 ## 1.2.5
 
 * Updated to SDK 1.1.12 (Android) and 1.0.3 (iOS)
