@@ -101,7 +101,7 @@ for v in "${ARGS[@]}"; do
     continue
   fi
   [[ -x "$flutter" ]] || fvm install "$v" >/dev/null
-  app="$(mktemp -d)/compat-${v}"
+  app="$(mktemp -d "${TMPDIR:-/tmp}/compat.XXXXXX")/compat-${v}"
   # An empty Flutter config, as on CI: the version's own defaults (a global
   # enable-swift-package-manager would hide the CocoaPods path before 3.44).
   export XDG_CONFIG_HOME="$(dirname "$app")/config"; mkdir -p "$XDG_CONFIG_HOME"
