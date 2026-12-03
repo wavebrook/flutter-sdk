@@ -1,0 +1,65 @@
+name: Compatibility
+
+# Compatibility check: a new app on the oldest, a middle and the latest
+# Flutter we support, set up as the docs say, built for Android and iOS.
+# scripts/compat.sh does the work. The weekly run catches new Flutter releases.
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: compat-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compat:
+    name: Flutter ${{ matrix.flutter }} (${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Flutter before 3.44 doesn't build with Xcode 27, so its iOS builds use Xcode 26.6.
+          - { flutter: '3.24.5', target: apk, runner: ubuntu-latest }
+          - { flutter: '3.24.5', target: ios, runner: macos-26, xcode: /Applications/Xcode_26.6.app }
+          - { flutter: '3.41.6', target: apk, runner: ubuntu-latest }
+          - { flutter: '3.41.6', target: ios, runner: macos-26, xcode: /Applications/Xcode_26.6.app }
+          - { flutter: stable, target: apk, runner: ubuntu-latest }
+          - { flutter: stable, target: ios, runner: xcode-27, xcode: /Applications/Xcode_27.2.app }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ matrix.flutter != 'stable' && matrix.flutter || '' }}
+
+      - name: Build
+        env:
+          COMPAT_TARGETS: ${{ matrix.target }}
+          WAVEBROOK_REPO_URL: ${{ secrets.WAVEBROOK_REPO_URL }}
+          WAVEBROOK_REPO_TOKEN: ${{ secrets.WAVEBROOK_REPO_TOKEN }}
+          DEVELOPER_DIR: ${{ matrix.xcode && format('{0}/Contents/Developer', matrix.xcode) || '' }}
+          TMPDIR: ${{ runner.temp }}/compat
+        run: |
+          mkdir -p "$TMPDIR"
+          [ -n "$DEVELOPER_DIR" ] || unset DEVELOPER_DIR
+          export FLUTTER="$(command -v flutter)"
+          version="$(flutter --version --machine | jq -r .frameworkVersion)"
+          scripts/compat.sh "$version"
+
+      # The end of each build log, in the job log (where secrets are masked; no artifacts).
+      - name: Show build logs
+        if: failure()
+        run: tail -n 150 "$RUNNER_TEMP"/compat/*/*/build-*.log || true
